@@ -309,12 +309,11 @@ function summary(){const t=today(),a=add(t,-6),pa=add(t,-13),pb=add(t,-7);const 
 function vToday(){const v=V[S.skin],t=today(),k=add(t,-off),gs=S.goals.filter(g=>active(g,k)),dn=gs.filter(g=>done(k,g.id)).length,f=gs.length?dn/gs.length:0,dis=ready()?'':' disabled';
   const lbl=off===0?'Today':off===1?'Yesterday':fmt(k,{weekday:'long',month:'short',day:'numeric'});
   if(!S.goals.length)return`<section class="card empty"><h2>No goals yet</h2><p class="mut">Start with three to five small daily goals. You can change them any time.</p><button class="btn" data-go="goals">Add your goals</button></section>`;
-  const msg=!gs.length?'Nothing scheduled':dn===gs.length?v.dayT:`${gs.length-dn} to go`;
-  const nw=new Date();let h=`<div class="live"><b id="ldate">${nw.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</b><span id="lclock">${nw.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span></div><section class="card hero">${ring(f,`${dn} of ${gs.length} done`)}<div><div class="daynav"><button class="nb" data-day="1" aria-label="Previous day"${off>=6?' disabled':''}>‹</button><strong>${lbl}</strong><button class="nb" data-day="-1" aria-label="Next day"${off===0?' disabled':''}>›</button></div><p class="big">${dn} of ${gs.length}</p><p class="mut">${esc(msg)}</p></div></section>`;
+  const msg=gs.length&&dn===gs.length?v.dayT:'';
+  const nw=new Date();let h=`<div class="live"><b id="ldate">${nw.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</b><span id="lclock">${nw.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span></div><section class="card hero">${ring(f,`${dn} of ${gs.length} done`)}<div><div class="daynav"><button class="nb" data-day="1" aria-label="Previous day"${off>=6?' disabled':''}>‹</button><strong>${lbl}</strong><button class="nb" data-day="-1" aria-label="Next day"${off===0?' disabled':''}>›</button></div><p class="big">${dn} of ${gs.length}</p>${msg?`<p class="mut">${esc(msg)}</p>`:''}</div></section>`;
   if(off===0&&new Date().getDay()===0)h+=`<section class="card"><h2>Your weekly report</h2>${summary()}</section>`;
-  h+=`<h3 style="color:var(--sky);opacity:.9">${esc(off?'Catch up on '+lbl.toLowerCase():v.list)}</h3><ul>`+gs.map(g=>{const st=streak(g),on=done(k,g.id);
-    const s=st.cur?`${st.cur}-day streak${st.best>st.cur?` · best ${st.best}`:''}`:st.best?`Best ${st.best} days. Start again today`:'Start a streak today';
-    return`<li><button class="goal${on?' on':''}" data-t="${esc(g.id)}" aria-pressed="${on}"${dis}><span class="ic">${icon(g.icon)}</span><span class="nm">${esc(g.name)}<small>${s}</small></span><span class="chk">${CHECK}</span></button></li>`}).join('')+'</ul>';
+  h+=`<h3 style="color:var(--sky);opacity:.9">${esc(off?'Catch up on '+lbl.toLowerCase():v.list)}</h3><ul>`+gs.map(g=>{const on=done(k,g.id);
+    return`<li><button class="goal${on?' on':''}" data-t="${esc(g.id)}" aria-pressed="${on}"${dis}><span class="ic">${icon(g.icon)}</span><span class="nm">${esc(g.name)}</span><span class="chk">${CHECK}</span></button></li>`}).join('')+'</ul>';
   if(!gs.length)h+=`<p class="hint">Nothing is scheduled ${off?'that day':'today'}.</p>`;
   return h}
 let calR='1m',calG=0,calO=0,calDir='';
@@ -343,10 +342,10 @@ function vProgress(){const t=today();if(!S.goals.length)return vToday();
   let h=`<div class="tiles"><div class="card tile"><b>${on===null?'–':Math.round(on*100)+'%'}</b><span>Last 7 days${d===null?'':` (${d>=0?'+':''}${d})`}</span></div><div class="card tile"><b>${perfect}</b><span>Perfect days in 30</span></div><div class="card tile t3"><span>Top streaks</span><ol>${top3.map(x=>`<li><b>${x.cur}</b><em>${esc(x.g.name)}</em></li>`).join('')}</ol></div></div>`;
   h+=`<section class="card"><h2>This week in brief</h2>${summary()}</section>`;
   h+=vCal();
-  let bars='';for(let i=7;i>=0;i--){const s=add(wk(t),-7*i),r=rate(S.goals,s,add(s,6));bars+=`<li><span>${i?fmt(s,{month:'short',day:'numeric'}):'This wk'}</span><span class="b"><i style="width:${r===null?0:Math.round(r*100)}%"></i></span><em>${r===null?'–':Math.round(r*100)+'%'}</em></li>`}
-  h+=`<section class="card"><h2>Weekly completion</h2><ul class="bars">${bars}</ul></section>`;
   h+=`<section class="card"><h2>Streaks and milestones</h2><table><thead><tr><th>${esc(V[S.skin].goalW[0].toUpperCase()+V[S.skin].goalW.slice(1))}</th><th>Now</th><th>Best</th><th>7 days</th><th>7·30·100</th></tr></thead><tbody>`+
     sts.map(s=>{const r=rate([s.g],a,t),got=S.ms[s.g.id]||[];return`<tr><td>${esc(s.g.name)}${paused(s.g)?'<span class="tag">paused</span>':''}</td><td>${s.cur}</td><td>${s.best}</td><td>${r===null?'–':Math.round(r*100)+'%'}</td><td class="pips">${[7,30,100].map(n=>`<i class="${got.includes(n)?'y':''}" title="${n}-day streak"></i>`).join('')}</td></tr>`}).join('')+'</tbody></table></section>';
+  let bars='';for(let i=7;i>=0;i--){const s=add(wk(t),-7*i),r=rate(S.goals,s,add(s,6));bars+=`<li><span>${i?fmt(s,{month:'short',day:'numeric'}):'This wk'}</span><span class="b"><i style="width:${r===null?0:Math.round(r*100)}%"></i></span><em>${r===null?'–':Math.round(r*100)+'%'}</em></li>`}
+  h+=`<section class="card"><h2>Weekly completion</h2><ul class="bars">${bars}</ul></section>`;
   return h}
 function vGoals(){const v=V[S.skin],dis=ready()?'':' disabled';
   let h=`<section class="card"><h2>${esc(v.add)}</h2><form class="add" id="addf"><input type="text" id="newg" maxlength="80" placeholder="e.g. Stretch for 5 minutes" aria-label="New goal name"${dis}><button class="btn"${dis}>Add</button></form><p class="mut" style="margin-top:8px">Three to five daily goals is the sweet spot. Rename by typing, tap an icon to change it, drag the dots to reorder, set which days each goal is on, pause for a break without losing streaks.</p></section>`;
