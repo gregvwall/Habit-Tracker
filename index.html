@@ -266,7 +266,7 @@ const active=(g,k)=>k>=g.created&&g.days.includes(dow(k))&&!g.pauses.some(p=>p.f
 function streak(g){const t=today();let cur=0,best=0,gr={},k=g.created<add(t,-800)?add(t,-800):g.created;
   for(;k<=t;k=add(k,1)){if(!active(g,k))continue;
     if(done(k,g.id)){cur++;if(cur>best)best=cur}
-    else if(k!==t){const w=wk(k);if(cur>0&&!gr[w])gr[w]=1;else cur=0}}
+    else if(k!==t)cur=0}
   return{cur,best,grace:!!gr[wk(t)]}}
 function rate(gs,a,b){const t=today();let n=0,d=0;for(let k=a;k<=b&&k<=t;k=add(k,1))for(const g of gs){if(!active(g,k))continue;const y=done(k,g.id);if(k===t&&!y)continue;n++;if(y)d++}return n?d/n:null}
 function frac(k){const gs=S.goals.filter(g=>active(g,k));if(!gs.length)return null;return gs.filter(g=>done(k,g.id)).length/gs.length}
