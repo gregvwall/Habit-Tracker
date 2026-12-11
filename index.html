@@ -210,6 +210,11 @@ body[data-skin=lakeside] #cel .halo{border-color:#ffe2b8;box-shadow:0 0 60px #ff
 .cstat{text-align:center;margin:12px 0 0;color:var(--mut);font-size:15px}.cstat b{color:var(--ink)}
 .sl{animation:sl .28s ease-out}.sr{animation:sr .28s ease-out}
 @keyframes sl{from{transform:translateX(30px);opacity:0}}@keyframes sr{from{transform:translateX(-30px);opacity:0}}
+.snd li{margin:0 0 6px}
+.snd button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border-radius:10px;border:1px solid var(--bd);background:transparent;font:600 16px var(--fb);color:var(--ink);cursor:pointer;text-align:left}
+.snd .pl{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--track);color:var(--acc);font-size:12px;flex:none}
+.snd em{margin-left:auto;font-style:normal;font:600 12px var(--fh);color:var(--acc)}
+.snd button.cur{border-color:var(--acc);box-shadow:0 0 14px rgba(0,229,255,.25),inset 0 0 12px rgba(0,229,255,.08)}
 @media(max-width:420px){.hero{grid-template-columns:96px 1fr;gap:12px}.ring{width:96px;height:96px}.tiles{gap:6px}.tile{padding:12px 8px}.sum b{width:6.2em}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -270,7 +275,7 @@ function streak(g){const t=today();let cur=0,best=0,gr={},k=g.created<add(t,-800
   return{cur,best,grace:!!gr[wk(t)]}}
 function rate(gs,a,b){const t=today();let n=0,d=0;for(let k=a;k<=b&&k<=t;k=add(k,1))for(const g of gs){if(!active(g,k))continue;const y=done(k,g.id);if(k===t&&!y)continue;n++;if(y)d++}return n?d/n:null}
 function frac(k){const gs=S.goals.filter(g=>active(g,k));if(!gs.length)return null;return gs.filter(g=>done(k,g.id)).length/gs.length}
-function clean(c){const ok=/^\d{4}-\d\d-\d\d$/;return{skin:'starship',lastCel:String(c.lastCel||''),ms:c.ms&&typeof c.ms==='object'?JSON.parse(JSON.stringify(c.ms)):{},
+function clean(c){const ok=/^\d{4}-\d\d-\d\d$/;return{skin:'starship',sound:Number.isInteger(c.sound)&&c.sound>=0&&c.sound<=5?c.sound:1,lastCel:String(c.lastCel||''),ms:c.ms&&typeof c.ms==='object'?JSON.parse(JSON.stringify(c.ms)):{},
   goals:(Array.isArray(c.goals)?c.goals:[]).filter(g=>g&&typeof g.id==='string').map(g=>({id:g.id,name:String(g.name||'Goal').slice(0,80),icon:IK.includes(g.icon)?g.icon:'star',created:ok.test(g.created)?g.created:today(),sample:!!g.sample,
   days:(d=>d.length?d:[0,1,2,3,4,5,6])(Array.isArray(g.days)?[...new Set(g.days.filter(x=>Number.isInteger(x)&&x>=0&&x<7))]:[]),pauses:(Array.isArray(g.pauses)?g.pauses:[]).filter(p=>p&&ok.test(p.from)).map(p=>({from:p.from,to:ok.test(p.to)?p.to:null}))}))}}
 
@@ -353,6 +358,7 @@ function vGoals(){const v=V[S.skin],dis=ready()?'':' disabled';
   if(S.goals.some(g=>g.sample))h+=`<p class="hint" style="margin:-4px 0 12px">The starter goals are examples. Rename or remove them to make them yours.</p>`;
   h+=`<ul id="glist">`+S.goals.map((g,i)=>`<li class="card ed${paused(g)?' paused':''}" data-id="${esc(g.id)}"><button class="grip" data-a="grip" aria-label="Drag to reorder ${esc(g.name)}. Arrow keys also move it."${dis}><svg viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><button class="ic dd" data-a="icon" aria-expanded="${pick===g.id}" aria-label="Choose icon, now ${IN[g.icon]}"${dis}>${icon(g.icon)}<i>▾</i></button><input type="text" data-a="name" value="${esc(g.name)}" maxlength="80" aria-label="Goal name"${dis}>${pick===g.id?`<div class="pick" role="listbox" aria-label="Icons">${IK.map(n=>`<button data-a="seticon" data-i="${n}" role="option" aria-selected="${g.icon===n}" class="${g.icon===n?'sel':''}" title="${IN[n]}">${icon(n)}<span>${IN[n]}</span></button>`).join('')}</div>`:''}<button class="days" data-a="days" aria-expanded="${dpick===g.id}"${dis}>${dayTxt(g.days)} <i>▾</i></button>${dpick===g.id?`<div class="dpick" role="group" aria-label="Days this goal is on">${DO.map(i=>`<button data-a="tday" data-d="${i}" aria-pressed="${g.days.includes(i)}" class="${g.days.includes(i)?'on':''}">${DN[i]}</button>`).join('')}<p class="mut">Off days don't count against streaks or stats.</p></div>`:''}<div class="tools"><button data-a="pause"${dis}>${paused(g)?'Resume':'Pause'}</button><button class="del" data-a="del"${dis}>Remove</button></div></li>`).join('')+'</ul>';
   if(!S.goals.length)h+=`<p class="hint">No goals yet. Add your first one above.</p>`;
+  h+=`<section class="card"><h2>Completion sound</h2><p class="mut">Tap one to hear it. The one you tap last plays whenever you check off a goal.</p><ul class="snd">${SOUNDS.map(([n],i)=>`<li><button data-snd="${i}" class="${S.sound===i?'cur':''}" aria-pressed="${S.sound===i}"><span class="pl">${i?'▶':'✕'}</span>${n}${S.sound===i?'<em>Selected</em>':''}</button></li>`).join('')}</ul><p class="mut" style="margin-top:8px">No sound? Check that your phone isn't on silent.</p></section>`;
   h+=`<section class="card"><h2>Backup</h2><p class="mut">Your log lives on this device only. Download a backup now and then, or copy a transfer link to move everything to another phone or computer.</p><div class="tools" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="bk-dl">Download backup</button><button class="btn ghost" id="bk-up">Restore from file</button><button class="btn ghost" id="bk-link">Copy transfer link</button></div><input type="file" id="bk-file" accept="application/json,.json" hidden></section>`;
   return h}
 
@@ -369,12 +375,13 @@ function go(n){view=n;off=0;if(location.hash!=='#'+n)history.replaceState(null,'
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['today','progress','goals'].includes(h)&&h!==view){view=h;render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go)return go(b.dataset.go);
+  if(b.dataset.snd){S.sound=Number(b.dataset.snd);save('config');render();playSound(S.sound);return}
   if(b.dataset.cr){calR=b.dataset.cr;calO=0;calDir='';return render()}
   if(b.dataset.co){calO=Math.max(0,calO+Number(b.dataset.co));calDir='';return render()}
   if(b.dataset.cg){stepGoal(Number(b.dataset.cg));return}
   if(b.dataset.day){off=Math.max(0,Math.min(6,off+Number(b.dataset.day)));return render()}
   if(!ready())return;
-  if(b.dataset.t){const k=add(today(),-off);toggle(k,b.dataset.t);render();const nb=document.querySelector(`[data-t="${CSS.escape(b.dataset.t)}"]`);if(nb){nb.classList.add('pop');nb.focus({preventScroll:true})}return}
+  if(b.dataset.t){const k=add(today(),-off);toggle(k,b.dataset.t);if(done(k,b.dataset.t))playSound(S.sound);render();const nb=document.querySelector(`[data-t="${CSS.escape(b.dataset.t)}"]`);if(nb){nb.classList.add('pop');nb.focus({preventScroll:true})}return}
   const li=b.closest('[data-id]');if(!li||!b.dataset.a)return;const i=S.goals.findIndex(g=>g.id===li.dataset.id);if(i<0)return;const g=S.goals[i],a=b.dataset.a;
   if(a==='grip')return;
   if(a==='icon'){pick=pick===g.id?null:g.id;dpick=null;return render()}
@@ -388,6 +395,19 @@ document.addEventListener('change',e=>{const el=e.target;if(el.dataset.a!=='name
 document.addEventListener('focusout',()=>{if(pend)setTimeout(()=>{if(pend&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.a==='name')){pend=0;render()}},0)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.a==='name')e.target.blur()});
 document.addEventListener('submit',e=>{e.preventDefault();if(!ready())return;const i=$('#newg'),n=i.value.trim();if(!n)return;addGoal(n);render();const ni=$('#newg');if(ni)ni.focus();toast(`Added ${n}`)});
+
+/* ---------- sounds ---------- */
+let AC=null,BUS=null;
+function ac(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();const m=AC.createGain();m.gain.value=.55;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;const d=AC.createDelay(1);d.delayTime.value=.17;const fb=AC.createGain();fb.gain.value=.28;const wet=AC.createGain();wet.gain.value=.22;
+  m.connect(lp);lp.connect(AC.destination);lp.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(AC.destination);BUS=m}if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tn(f,t0,dur,type,vol,f2,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur*.8);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(dest||BUS);o.start(t0);o.stop(t0+dur+.05)}
+const SOUNDS=[['Off',null],
+ ['Console chirp',t=>{tn(1046,t,.09,'sine',.5);tn(1568,t+.09,.18,'sine',.45)}],
+ ['Warp ping',t=>{tn(420,t,.4,'sine',.5,1680);tn(840,t,.3,'sine',.12,3360)}],
+ ['Shield up',t=>{[523,659,784,1047].forEach((f,i)=>tn(f,t+i*.065,.45,'triangle',.32))}],
+ ['Transporter shimmer',t=>{tn(880,t,.7,'sine',.22,1320);for(let i=0;i<12;i++)tn(1900+((i*977)%1700),t+i*.035,.26,'sine',.09)}],
+ ['Systems online',t=>{const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2000;lp.connect(BUS);tn(660,t,.15,'square',.16,0,lp);tn(990,t+.14,.34,'square',.16,0,lp);tn(1980,t+.14,.34,'sine',.08)}]];
+function playSound(i){const fn=SOUNDS[i]&&SOUNDS[i][1];if(!fn||!ac())return;fn(AC.currentTime+.02)}
 
 /* ---------- calendar swipe ---------- */
 function stepGoal(d){const n=S.goals.length+1;calG=(calG+d+n)%n;calDir=d>0?'sl':'sr';render();calDir=''}
