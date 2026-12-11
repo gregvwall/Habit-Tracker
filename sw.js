@@ -1,5 +1,5 @@
 // Bridge log service worker: app works offline after the first visit.
-const V = 'bridge-log-v1';
+const V = 'bridge-log-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
