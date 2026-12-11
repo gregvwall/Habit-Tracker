@@ -1,6 +1,6 @@
 # Bridge log
 
-A sci-fi daily goal tracker: one-tap checklist, forgiving streaks, heatmap, weekly summary and milestones.
+A sci-fi daily goal tracker: one-tap checklist, strict streaks, calendar, weekly summary and milestones.
 
 - Runs as a static site on GitHub Pages. Install it from the browser with "Add to Home Screen".
 - Works offline after the first visit.
